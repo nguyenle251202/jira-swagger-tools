@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>VNPost Dev Tools</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <nav class="tabbar" role="tablist">
+    <button class="tab active" role="tab" data-tab="jira" id="tabBtn-jira" aria-selected="true">📊 Jira → Excel</button>
+    <button class="tab" role="tab" data-tab="techspec" id="tabBtn-techspec" aria-selected="false">📄 Swagger → Word</button>
+  </nav>
+
+  <!-- ================= TAB 1: JIRA EXCEL ================= -->
+  <section id="tab-jira" class="panel active" role="tabpanel">
+    <div class="header">
+        <h3><span class="icon">⚡</span> Jira Excel Exporter</h3>
+        <div class="subtitle">Xuất báo cáo task Jira tháng này ra Excel</div>
+    </div>
+    <div class="content">
+        <div class="info-card">
+            <div class="info-row">
+                <span class="info-label">🌐 Domain</span>
+                <span class="info-value">jira.vietnampost.vn</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">👤 Người thực hiện</span>
+                <span class="info-value">Tài khoản hiện tại</span>
+            </div>
+            <div class="info-row">
+                <label class="info-label giao-nv-label" for="kpiCheck">📊 KPI</label>
+                <input type="checkbox" id="kpiCheck" class="giao-nv-check" checked>
+            </div>
+            <div class="info-row">
+                <label class="info-label giao-nv-label" for="giaoNvCheck">📝 Giao NV</label>
+                <input type="checkbox" id="giaoNvCheck" class="giao-nv-check">
+            </div>
+        </div>
+        <button class="btn-export" id="exportBtn">
+            <span class="spinner" id="spinner"></span>
+            <span id="btnText">🚀 Xuất Excel</span>
+        </button>
+        <div id="jiraStatus"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: SWAGGER TECHSPEC ================= -->
+  <section id="tab-techspec" class="panel" role="tabpanel" hidden>
+    <h1>Tạo Techspec từ OpenAPI</h1>
+
+    <label for="source">Nguồn OpenAPI (từ tab đang mở)</label>
+    <select id="source"><option value="">Đang dò tab hiện tại…</option></select>
+    <div class="row" style="margin-top:6px">
+      <button id="rescan">Dò lại tab</button>
+      <button id="pick">Chọn file .json…</button>
+    </div>
+    <div class="hint" id="tabUrl" style="word-break:break-all"></div>
+    <div class="row" style="margin-top:6px">
+      <input id="manual" type="text" placeholder="Hoặc dán link spec (…/v3/api-docs)" style="flex:3">
+      <button id="manualGo" style="flex:1">Tải</button>
+    </div>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+
+    <div id="tagsWrap" hidden>
+      <label>Nhóm (tag) cần xuất <small id="tagCount"></small></label>
+      <div id="tags"></div>
+    </div>
+
+    <label for="project">Tiêu đề bìa / Tên dự án</label>
+    <input id="project" type="text" placeholder="VD: TÀI LIỆU ĐẶC TẢ API HỆ THỐNG ĐỐI SOÁT">
+    <label for="code">Mã dự án (mã tài liệu sẽ là &lt;Mã dự án&gt;_API)</label>
+    <input id="code" type="text" placeholder="VD: VIH-002 — để trống = giữ nguyên template">
+    <label for="author">Người thực hiện (bảng ghi nhận thay đổi)</label>
+    <input id="author" type="text" placeholder="Để trống = giữ nguyên template">
+    <div class="hint">Ngày trong bảng ghi nhận thay đổi và footer tự lấy theo ngày xuất.</div>
+
+    <details>
+      <summary>Tuỳ chọn nâng cao</summary>
+      <label for="fname">Tên file xuất</label>
+      <input id="fname" type="text" value="VNPD_VIH-001-API_Techspec_v2.docx">
+      <label for="titles">Tên chương tuỳ chỉnh (giống tag_titles.json)</label>
+      <textarea id="titles" spellcheck="false" placeholder='{ "stamp-controller": "Quản lý Ấn chỉ" }'></textarea>
+      <div class="hint">Thứ tự khoá trong JSON = thứ tự chương; tag còn lại xếp sau.</div>
+      <label for="auth">Header Authorization (nếu spec cần đăng nhập)</label>
+      <input id="auth" type="password" placeholder="Bearer eyJ…" autocomplete="off">
+      <label>Template Word</label>
+      <div class="row"><span id="tplName">temp_vih.docx (có sẵn)</span><button id="tplPick">Đổi…</button></div>
+      <input id="tplFile" type="file" accept=".docx" hidden>
+    </details>
+
+    <button id="go" class="primary" disabled>Tạo file Word</button>
+    <div id="tsStatus">Sẵn sàng.</div>
+  </section>
+
+  <script src="lib/xlsx-js-style.bundle.js"></script>
+  <script src="lib/jszip.min.js"></script>
+  <script src="lib/techspec.js"></script>
+  <script src="techspec-popup.js"></script>
+  <script src="jira.js"></script>
+  <script src="tabs.js"></script>
+</body>
+</html>
