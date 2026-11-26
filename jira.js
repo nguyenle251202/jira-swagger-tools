@@ -471,7 +471,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         
         // ===== PART B: Phối hợp với các đơn vị khác (Excel Rows n+15 to n+18) =====
         aoa.push([
-            'B', 'PHỐI HỢP VỚI CÁC ĐƠN VỊ KHÁC', '', '', '', '10%', '', '', '', '', '', '', 1, ''
+            'B', 'PHỐI HỢP VỚI CÁC ĐƠN VỊ KHÁC', '', '', '', '10,00%', '', '', '', '', '', '', 1, ''
         ]);
         
         // Row n+16: Tinh thần chủ động
@@ -863,6 +863,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                     if (!isInfoRow && !isSignatureRow) {
                         worksheet[addr].s.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
                     }
+                }
+
+                // ===== Căn lề theo yêu cầu =====
+                // Cột B từ "CÔNG VIỆC THÁNG" đến "Chấp hành nội quy, quy định của TCT": căn trái
+                if (C === 1 && R >= 6 && R <= partB_3) {
+                    worksheet[addr].s.alignment = { horizontal: 'left', vertical: 'center', wrapText: true };
+                }
+                // Giá trị cột M của PHỐI HỢP / Tổng điểm đề xuất / Tổng điểm sau điều chỉnh / Xếp loại: căn phải
+                if (C === 12 && (R === partBStart || R === summaryTotalRow || R === summaryFinalRow || R === summaryGradeRow)) {
+                    worksheet[addr].s.alignment = { horizontal: 'right', vertical: 'center', wrapText: true };
                 }
             }
         }
