@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const giaoNvCheck = document.getElementById('giaoNvCheck');
     const FONT_SIZE = 13;       // cỡ chữ chung
     const DATA_FONT_SIZE = 12;  // cỡ chữ dữ liệu cột C, D
+    const positionLabel = 'Chức vụ/vị trí: ';
+    const positionTitle = 'Backend';
 
     // Priority name → weight mapping
     const priorityWeightMap = {
@@ -250,7 +252,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         aoa.push([`${isGiaoNv ? 'GIAO NHIỆM VỤ' : 'ĐÁNH GIÁ'} KPI CBNV - ${monthYear}`, ...new Array(TOTAL_COLS - 1).fill('')]);
         
         // Row 1: Chức vụ (Excel Row 2)
-        aoa.push(['Chức vụ/vị trí: Backend', ...new Array(TOTAL_COLS - 1).fill('')]);
+        aoa.push([positionLabel + positionTitle, ...new Array(TOTAL_COLS - 1).fill('')]);
         
         // Row 2: Họ tên + Phòng (Excel Row 3)
         aoa.push([
@@ -946,6 +948,28 @@ document.addEventListener('DOMContentLoaded', async () => {
         return { worksheet, sheetName, reportMonth, reportYear, userName };
     }
 
+    async function writeReportWorkbook(workbook, reportCount) {
+        const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+        const zip = await JSZip.loadAsync(buffer);
+        const positionCell = /(<c\b[^>]*\br="A2"[^>]*?)\s+t="str"([^>]*>)<v>([^<]*)<\/v><\/c>/;
+        const font = `<rFont val="Times New Roman"/><sz val="${FONT_SIZE}"/>`;
+        const richText = `<is><r><rPr>${font}</rPr><t xml:space="preserve">${positionLabel}</t></r>` +
+            `<r><rPr><rFont val="Times New Roman"/><b/><sz val="${FONT_SIZE}"/></rPr><t>${positionTitle}</t></r></is>`;
+
+        // xlsx-js-style ghi giá trị ô dưới dạng chuỗi thường. Thêm định dạng từng đoạn vào XML sau khi xuất.
+        for (let index = 1; index <= reportCount; index++) {
+            const path = `xl/worksheets/sheet${index}.xml`;
+            const xml = await zip.file(path).async('string');
+            const updated = xml.replace(positionCell, (cell, start, end, value) => {
+                if (value !== positionLabel + positionTitle) return cell;
+                return `${start} t="inlineStr"${end}${richText}</c>`;
+            });
+            if (updated === xml) throw new Error('Không định dạng được ô chức vụ trong file Excel.');
+            zip.file(path, updated);
+        }
+        return zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' });
+    }
+
     exportBtn.addEventListener('click', async () => {
         const wantKpi = kpiCheck.checked;       // chốt trạng thái lúc bấm xuất
         const wantGnv = giaoNvCheck.checked;
@@ -1020,7 +1044,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             XLSX.utils.book_append_sheet(workbook, buildRefSheet(), 'Ref');
 
             // ===== EXPORT =====
-            const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+            const excelBuffer = await writeReportWorkbook(workbook, exported.length);
             const blob = new Blob([excelBuffer], {
                 type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
             });
