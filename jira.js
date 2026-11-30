@@ -1012,7 +1012,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 showStatus(modes.length > 1
                     ? 'Không có task nào để xuất (KPI và Giao NV đều trống)!'
                     : (wantGnv ? 'Không có task Giao NV nào!' : 'Không có task nào trong tháng này!'), 'error');
-                setLoading(false);
                 return;
             }
 
@@ -1030,23 +1029,32 @@ document.addEventListener('DOMContentLoaded', async () => {
             const filePrefix = exported.map(e => (e.isGiaoNv ? 'GNV' : 'KPI')).join('_');
             const fileName = `${filePrefix}_PTPM_T${exported[0].reportMonth}_${exported[0].reportYear}_${toPascalCaseNoDiacritics(userName)}.xlsx`;
 
-            const downloadApi = typeof browser !== 'undefined' ? browser : chrome;
-
-            downloadApi.downloads.download({
-                url: blobUrl,
-                filename: fileName,
-                saveAs: true
-            }, () => {
+            try {
+                await new Promise((resolve, reject) => {
+                    chrome.downloads.download({
+                        url: blobUrl,
+                        filename: fileName,
+                        saveAs: true
+                    }, downloadId => {
+                        const error = chrome.runtime.lastError;
+                        if (error || downloadId === undefined) {
+                            reject(new Error('Không tải được file Excel hoặc thao tác lưu đã bị hủy.'));
+                            return;
+                        }
+                        resolve();
+                    });
+                });
                 const summary = exported.map(e => `${e.isGiaoNv ? 'Giao NV' : 'KPI'}: ${e.taskCount} task`).join(', ');
                 const skippedNote = skipped.length ? ` (bỏ qua ${skipped.join(', ')} vì không có task)` : '';
-                showStatus(`✅ Xuất thành công ${summary}${skippedNote}!`, 'success');
-                setLoading(false);
+                showStatus(`✅ Đã bắt đầu tải Excel (${summary})${skippedNote}.`, 'success');
+            } finally {
                 URL.revokeObjectURL(blobUrl);
-            });
+            }
 
         } catch (error) {
             console.error(error);
             showStatus(error.message || 'Có lỗi xảy ra!', 'error');
+        } finally {
             setLoading(false);
         }
     });
