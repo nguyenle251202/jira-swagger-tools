@@ -1,96 +1,163 @@
 * { box-sizing: border-box; }
-:root { color-scheme: light dark; --fg:#1f2328; --bg:#fff; --mut:#656d76; --bd:#d0d7de; --ac:#1f4e8c; --ok:#1a7f37; --err:#cf222e; --bg2:#f6f8fa; }
-@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --bg:#0d1117; --mut:#8b949e; --bd:#30363d; --ac:#58a6ff; --ok:#3fb950; --err:#f85149; --bg2:#161b22; } }
-body { width: 420px; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f0c29; }
 
-/* ===== Thanh tab ===== */
-.tabbar { display: flex; background: #12122b; border-bottom: 1px solid rgba(255,255,255,0.12); }
+:root {
+    color-scheme: dark;
+    --background: #141225;
+    --surface: #211e35;
+    --border: #413956;
+    --text: #f2effa;
+    --muted: #c1b8d4;
+    --accent: #c4b5fd;
+    --primary: #6544ba;
+    --primary-hover: #7350cd;
+    --success: #6ee7b7;
+    --error: #fda4af;
+}
+
+body {
+    width: 420px;
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font: 13px/1.45 system-ui, "Segoe UI", sans-serif;
+}
+
+button, input, select, textarea { font: inherit; }
+button, summary, input[type="checkbox"] { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tabbar {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
 .tab {
-    flex: 1; padding: 11px 8px; border: none; background: transparent; cursor: pointer;
-    color: rgba(255,255,255,0.55); font: 600 13px/1 inherit; font-family: inherit;
-    border-bottom: 3px solid transparent; transition: all .2s;
+    flex: 1;
+    padding: 11px 8px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
 }
-.tab:hover { color: #fff; background: rgba(255,255,255,0.05); }
-.tab.active { color: #fff; border-bottom-color: #a78bfa; background: rgba(167,139,250,0.12); }
-.panel[hidden] { display: none; }
 
-/* ===== TAB JIRA (giao diện tối riêng) ===== */
-#tab-jira {
-    background: linear-gradient(135deg, #0f0c29 0%, #1a1a3e 50%, #24243e 100%);
-    color: #e0e0e0;
+.tab:hover, .tab.active { color: var(--text); background: #30264a; }
+.tab.active { border-bottom-color: var(--accent); }
+.tab:focus-visible { outline-offset: -3px; }
+[hidden] { display: none !important; }
+
+.header, #tab-techspec > h1 {
+    padding: 16px 20px;
+    background: linear-gradient(120deg, #362653, #25203c);
+    border-bottom: 1px solid var(--border);
 }
-#tab-jira .header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    padding: 18px 20px; position: relative; overflow: hidden;
+
+.header h3, #tab-techspec > h1 { margin: 0; font-size: 18px; font-weight: 700; }
+.subtitle { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.content { padding: 16px 20px 20px; }
+#tab-techspec { padding: 0 20px 20px; }
+#tab-techspec > h1 { margin: 0 -20px 16px; }
+
+.info-card, #tags, details, #jiraStatus, #tsStatus {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
 }
-#tab-jira .header::before {
-    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 60%);
-    animation: shimmer 3s ease-in-out infinite;
+
+.info-card { margin-bottom: 12px; padding: 4px 12px; }
+.info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
 }
-@keyframes shimmer {
-    0%, 100% { transform: translateX(-30%) translateY(-30%); }
-    50% { transform: translateX(30%) translateY(30%); }
+.info-row + .info-row { border-top: 1px solid var(--border); }
+.info-label { font-weight: 600; }
+.info-value { color: var(--accent); }
+.giao-nv-label { cursor: pointer; }
+
+input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+    flex-shrink: 0;
 }
-#tab-jira .header h3 {
-    font-size: 17px; font-weight: 700; color: #fff; margin: 0;
-    position: relative; z-index: 1; display: flex; align-items: center; gap: 8px;
+
+#tab-techspec label { display: block; margin: 10px 0 4px; font-weight: 600; }
+#tab-techspec select, #tab-techspec input[type="text"],
+#tab-techspec input[type="password"], #tab-techspec textarea,
+#tab-techspec button:not(.primary) {
+    min-height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    padding: 6px 9px;
 }
-#tab-jira .header .icon { font-size: 20px; }
-#tab-jira .header .subtitle { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 4px; position: relative; z-index: 1; }
-#tab-jira .content { padding: 16px 20px 20px; }
-#tab-jira .info-card {
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 10px; padding: 12px 14px; margin-bottom: 16px;
+
+#tab-techspec select, #tab-techspec input[type="text"],
+#tab-techspec input[type="password"], #tab-techspec textarea { width: 100%; }
+#tab-techspec textarea { min-height: 64px; resize: vertical; font: 12px/1.45 Consolas, monospace; }
+#tab-techspec input::placeholder, #tab-techspec textarea::placeholder { color: var(--muted); }
+#tab-techspec button:not(.primary):hover { background: #30264a; border-color: var(--accent); }
+
+.row { display: flex; align-items: center; gap: 8px; }
+.row > * { flex: 1; min-width: 0; }
+#tplName { overflow-wrap: anywhere; }
+.hint, #tagCount, #tags small { color: var(--muted); font-size: 12px; }
+.hint { margin-top: 4px; }
+#tags { max-height: 150px; overflow: auto; padding: 4px 9px; }
+#tab-techspec #tags label { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-weight: 400; }
+details { margin-top: 12px; padding: 9px 12px; }
+summary { color: var(--accent); font-weight: 600; }
+
+.btn-export, .primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
 }
-#tab-jira .info-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+.primary { margin-top: 12px; }
+.btn-export:hover:not(:disabled), .primary:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-export:disabled, .primary:disabled {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--muted);
+    cursor: not-allowed;
 }
-#tab-jira .info-row:last-child { border-bottom: none; }
-#tab-jira .info-label { font-size: 12px; color: rgba(255,255,255,0.5); font-weight: 500; margin: 0; display: inline; }
-#tab-jira .info-value { font-size: 12px; color: #a78bfa; font-weight: 600; }
-#tab-jira .giao-nv-label { cursor: pointer; }
-#tab-jira .giao-nv-check { width: 16px; height: 16px; accent-color: #a78bfa; cursor: pointer; }
-#tab-jira .btn-export {
-    width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 15px;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(102,126,234,0.3);
+
+.spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
 }
-#tab-jira .btn-export:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(102,126,234,0.4); }
-#tab-jira .btn-export:disabled {
-    background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.3);
-    cursor: not-allowed; box-shadow: none; transform: none;
-}
-#tab-jira .spinner {
-    display: none; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
-    border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite;
-}
-#tab-jira .spinner.show { display: inline-block; }
+.spinner.show { display: inline-block; }
 @keyframes spin { to { transform: rotate(360deg); } }
-#jiraStatus { margin-top: 14px; font-size: 12px; text-align: center; font-weight: 500; min-height: 20px; padding: 0 8px; line-height: 1.5; }
-#jiraStatus.success { color: #36d399; }
-#jiraStatus.error { color: #f87272; }
-#jiraStatus.info { color: #fbbd23; }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 
-/* ===== TAB SWAGGER (theo màu hệ thống) ===== */
-#tab-techspec { padding: 14px; font: 13px/1.45 system-ui, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
-#tab-techspec h1 { font-size: 15px; margin: 0 0 10px; }
-#tab-techspec label { display: block; font-weight: 600; margin: 10px 0 4px; }
-#tab-techspec select, #tab-techspec input[type=text], #tab-techspec input[type=password], #tab-techspec textarea {
-    width: 100%; padding: 6px 8px; border: 1px solid var(--bd); border-radius: 6px; background: var(--bg2); color: var(--fg); font: inherit;
+#jiraStatus, #tsStatus {
+    margin-top: 10px;
+    padding: 8px 10px;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
-#tab-techspec textarea { height: 64px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; resize: vertical; }
-#tab-techspec .row { display: flex; gap: 8px; align-items: center; }
-#tab-techspec .row > * { flex: 1; }
-#tab-techspec button { padding: 7px 12px; border-radius: 6px; border: 1px solid var(--bd); background: var(--bg2); color: var(--fg); cursor: pointer; font: inherit; }
-#tab-techspec button.primary { background: var(--ac); color: #fff; border-color: var(--ac); font-weight: 600; width: 100%; margin-top: 12px; padding: 9px; }
-#tab-techspec button:disabled { opacity: .5; cursor: default; }
-#tsStatus { margin-top: 10px; padding: 8px; border-radius: 6px; background: var(--bg2); color: var(--mut); min-height: 34px; white-space: pre-wrap; }
-#tsStatus.ok { color: var(--ok); } #tsStatus.err { color: var(--err); }
-#tab-techspec #tags { max-height: 150px; overflow: auto; border: 1px solid var(--bd); border-radius: 6px; padding: 4px 8px; background: var(--bg2); }
-#tab-techspec #tags label { font-weight: 400; margin: 2px 0; display: flex; gap: 6px; align-items: baseline; }
-#tab-techspec #tags small { color: var(--mut); }
-#tab-techspec details { margin-top: 10px; } #tab-techspec summary { cursor: pointer; color: var(--mut); }
-#tab-techspec .hint { color: var(--mut); font-size: 12px; margin-top: 3px; }
+#jiraStatus:empty { display: none; }
+#jiraStatus.success, #tsStatus.ok { color: var(--success); }
+#jiraStatus.error, #tsStatus.err { color: var(--error); }
