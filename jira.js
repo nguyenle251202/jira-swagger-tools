@@ -343,6 +343,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 epicGroup.rows.forEach((row, rowIdx) => {
                     const f = row.fields;
                     const priName = f.priority ? f.priority.name : '';
+                    const deadline = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/.exec(row.targetEndRaw);
                     // Excel row của task = partIStartRow (0-index) + dataRows.length (0-index) + 1 (vì data bắt đầu từ Excel row 9)
                     // partIStartRow = HEADER_ROWS = 8 (0-index), tức Excel row 9
                     // excelRow = partIStartRow + dataRows.length + 1 = 8 + dataRows.length + 1 = 9 + dataRows.length
@@ -354,7 +355,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                             (epicIdx === 0 && rowIdx === 0) ? (projKey !== '__NO_PROJECT__' ? projKey : '') : '', // B: Mảng CVNDA
                             rowIdx === 0 ? row.epicName : '', // C: Công việc
                             [(row.issue.key || ''), (f.summary || '')].filter(Boolean).join(' - '), // D: Kết quả dự kiến
-                            row.targetEndRaw ? new Date(row.targetEndRaw).toLocaleDateString('vi-VN') : '', // E: Thời hạn
+                            deadline ? `${deadline[3]}/${deadline[2]}/${deadline[1]}` : '', // E: Thời hạn
                             '__WEIGHT_PLACEHOLDER__', // F: Trọng số — sẽ gán sau khi biết dataRangeEnd
                             priorityWeightMap[priName] != null ? priorityWeightMap[priName] : '', // G: Mức độ phức tạp
                             1, // H: Tiến độ HT
@@ -833,7 +834,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         // Cột B: Mảng công việc/Nhóm Dự án -> in đậm
                         cellStyle.font = { sz: FONT_SIZE, name: 'Times New Roman', bold: true };
                     }
-                    if (C === 3) {
+                    if (C === 2 || C === 3) {
                         cellStyle.alignment = { horizontal: 'left', vertical: 'center', wrapText: true };
                     }
                 }
