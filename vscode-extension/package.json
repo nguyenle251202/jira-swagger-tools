@@ -1,0 +1,24 @@
+{
+  "name": "vnpost-java-api-to-word",
+  "displayName": "VNPost Java API to Word",
+  "description": "Xuất tài liệu Word từ Controller và DTO Java Spring MVC.",
+  "version": "0.1.0",
+  "publisher": "vnpost-dev-tools",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "main": "./extension.cjs",
+  "scripts": { "package": "node package-vsix.cjs" },
+  "contributes": {
+    "commands": [{
+      "command": "vnpostJavaApi.exportWord",
+      "title": "VNPost: Xuất đặc tả API Java ra Word"
+    }],
+    "menus": {
+      "explorer/context": [{
+        "command": "vnpostJavaApi.exportWord",
+        "when": "explorerResourceIsFolder && resourceScheme == file",
+        "group": "navigation"
+      }]
+    }
+  }
+}

@@ -2,6 +2,8 @@
 
 Tiện ích Chrome giúp xuất báo cáo KPI và Giao NV từ Jira ra Excel, đồng thời tạo tài liệu đặc tả API dạng Word từ Swagger/OpenAPI.
 
+Với dự án Java Spring MVC chưa có Swagger, có thể dùng [extension VS Code đọc Controller và DTO](vscode-extension/README.md) để tạo tài liệu Word từ mã nguồn.
+
 ## Cài đặt trên Chrome
 
 1. Tải dự án về máy và giải nén nếu tải dưới dạng ZIP.
