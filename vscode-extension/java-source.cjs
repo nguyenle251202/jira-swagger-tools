@@ -172,6 +172,7 @@ function convert(types, warnings, checkCanceled) {
     const byName = new Map(types.map(type => [type.qualified, type]));
     const definitions = Object.create(null);
     const routes = Object.create(null);
+    const tags = [];
     const reported = new Set();
     function warn(message) {
         if (!reported.has(message)) { reported.add(message); warnings.push(message); }
@@ -295,6 +296,8 @@ function convert(types, warnings, checkCanceled) {
     for (const controller of types) {
         checkCanceled();
         if (!controller.annotations.has("RestController") && !controller.annotations.has("Controller")) continue;
+        const description = literals(controller.annotations.get("Tag")?.get("description"))[0]?.trim();
+        tags.push({ name: controller.qualified, description: description || controller.name });
         const baseArgs = controller.annotations.get("RequestMapping") || new Map();
         const base = pathsFor(baseArgs, controller);
         for (const header of controller.headers) {
@@ -356,7 +359,7 @@ function convert(types, warnings, checkCanceled) {
             }
         }
     }
-    return { openapi: "3.0.3", paths: routes, components: { schemas: definitions } };
+    return { openapi: "3.0.3", paths: routes, tags, components: { schemas: definitions } };
 }
 
 async function scanProject(folder, checkCanceled = () => {}) {

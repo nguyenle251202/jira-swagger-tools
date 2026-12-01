@@ -39,6 +39,7 @@ function activate(context) {
                 label: tag.tag, description: `${tag.count} API`, picked: true,
             })), { canPickMany: true, placeHolder: "Chọn các Controller cần xuất" });
             if (!selected?.length) return;
+            const selectedTags = selected.map(item => item.label);
 
             const project = path.basename(folder.fsPath);
             const destination = await vscode.window.showSaveDialog({
@@ -48,12 +49,11 @@ function activate(context) {
             });
             if (!destination) return;
             const template = await fs.readFile(path.join(assets, "template", "temp_vih.docx"));
-            const tagTitles = Object.fromEntries(selected.map(({ label }) => [label, label.split(".").at(-1)]));
             const { data, stats } = await vscode.window.withProgress({
                 location: vscode.ProgressLocation.Notification, title: "Đang tạo tài liệu Word",
             }, () => techspec.buildDocx(JSZip, template, spec, {
-                onlyTags: selected.map(item => item.label),
-                tagTitles,
+                onlyTags: selectedTags,
+                tagOrder: selectedTags,
                 projectName: `TÀI LIỆU ĐẶC TẢ API HỆ THỐNG ${project}`,
                 sourceMode: true,
             }));

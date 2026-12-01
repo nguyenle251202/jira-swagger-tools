@@ -7,7 +7,7 @@ Extension VS Code xuất đặc tả Word từ mã nguồn Java Spring MVC. Exte
 Nếu có file `.vsix`, mở **Extensions → … → Install from VSIX…** và chọn file đó. Bạn cũng có thể cài bằng lệnh sau.
 
 ```powershell
-code --install-extension .\vnpost-java-api-to-word-0.1.0.vsix
+code --install-extension .\vnpost-java-api-to-word-0.1.1.vsix
 ```
 
 Để tự tạo gói, chạy từ thư mục gốc của repo với Node.js 18 trở lên. Lệnh tạo file VSIX trong thư mục `vscode-extension`.
@@ -24,5 +24,7 @@ node .\vscode-extension\package-vsix.cjs
 4. Xem kênh **VNPost Java API to Word** trong bảng **Output** để biết các kiểu dữ liệu hoặc mapping chưa phân giải được.
 
 Extension tìm `@RestController` và `@Controller`, ghép mapping cấp lớp và cấp phương thức, rồi đọc kiểu của `@RequestBody`, tham số có annotation và kiểu trả về. SDI/SDO được nhận diện bằng kiểu Java tham chiếu trong chữ ký, kể cả khi không dùng hậu tố SDI/SDO. Extension dò các field, record, collection và kiểu bọc phổ biến như `ResponseEntity<T>` trong mã nguồn có trong thư mục.
+
+Tiêu đề nhóm API trong Word lấy từ `description` của `@Tag` trên Controller. Nếu trường này trống hoặc không có, tài liệu dùng tên class.
 
 Quá trình quét diễn ra cục bộ. Bản đầu hỗ trợ mapping dạng chuỗi và hằng số chuỗi có trong mã nguồn, các annotation Spring MVC phổ biến và DTO có mã nguồn. Các quy ước tùy biến như annotation tự định nghĩa, URL lấy từ cấu hình, mapping kế thừa từ interface, kiểu sinh lúc build và logic status khi chạy cần đối chiếu hoặc bổ sung hỗ trợ. Bảng trường lồng giới hạn tối đa 6 cấp.
