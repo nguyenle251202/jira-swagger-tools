@@ -16,7 +16,8 @@ function activate(context) {
     let failed = false;
 
     async function assets() {
-        const root = await fs.stat(context.asAbsolutePath("lib")).then(() => extensionPath, () => path.dirname(extensionPath));
+        const sourceRoot = path.join(extensionPath, "..", "web-extension");
+        const root = await fs.stat(context.asAbsolutePath("lib")).then(() => extensionPath, () => sourceRoot);
         return {
             techspec: require(path.join(root, "lib", "techspec.js")),
             JSZip: require(path.join(root, "lib", "jszip.min.js")),
@@ -46,10 +47,11 @@ function activate(context) {
         return { ...scanned, tags: techspec.listTags(scanned.spec) };
     }
 
-    async function exportWord(uri, spec, selectedTags) {
-        const project = path.basename(uri.fsPath);
+    async function exportWord(uri, spec, selectedTags, { projectName, author }) {
+        const folderName = path.basename(uri.fsPath);
+        const project = typeof projectName === "string" ? projectName.trim() : "";
         const destination = await vscode.window.showSaveDialog({
-            defaultUri: vscode.Uri.joinPath(uri, `${project}-API.docx`),
+            defaultUri: vscode.Uri.joinPath(uri, `${folderName}-API.docx`),
             filters: { "Tài liệu Word": ["docx"] },
             saveLabel: "Xuất đặc tả",
         });
@@ -61,7 +63,8 @@ function activate(context) {
         }, () => techspec.buildDocx(JSZip, template, spec, {
             onlyTags: selectedTags,
             tagOrder: selectedTags,
-            projectName: `TÀI LIỆU ĐẶC TẢ API HỆ THỐNG ${project}`,
+            projectName: `TÀI LIỆU ĐẶC TẢ API HỆ THỐNG ${project || folderName}`,
+            author: typeof author === "string" ? author.trim() : "",
             sourceMode: true,
         }));
         await vscode.workspace.fs.writeFile(destination, data);
@@ -81,7 +84,13 @@ function activate(context) {
                 label: tag.title, description: `${tag.count} API`, detail: tag.tag, id: tag.tag, picked: true,
             })), { canPickMany: true, placeHolder: "Chọn các Controller cần xuất" });
             if (!selected?.length) return;
-            const message = await exportWord(uri, spec, selected.map(item => item.id));
+            const projectName = await vscode.window.showInputBox({ title: "Tên dự án", value: path.basename(uri.fsPath) });
+            if (projectName === undefined) return;
+            const author = await vscode.window.showInputBox({
+                title: "Người thực hiện", placeHolder: "Để trống để dùng tên trong mẫu Word",
+            });
+            if (author === undefined) return;
+            const message = await exportWord(uri, spec, selected.map(item => item.id), { projectName, author });
             if (message) await vscode.window.showInformationMessage(message);
         } catch (error) {
             if (!(error instanceof vscode.CancellationError)) {
@@ -100,6 +109,7 @@ function activate(context) {
             const state = () => {
                 if (active) void webview.postMessage({
                     folder: folder?.fsPath, tags: result?.tags, warningCount: result?.warnings.length,
+                    folderName: folder ? path.basename(folder.fsPath) : "",
                     busy, status, failed,
                 });
             };
@@ -122,7 +132,7 @@ function activate(context) {
                         status = result.tags.length ? `Đã đọc ${result.fileCount} file Java.` : "Không tìm thấy Controller có API để xuất.";
                     } else if (message.type === "export" && folder && result && Array.isArray(message.tags)) {
                         const selected = result.tags.filter(tag => message.tags.includes(tag.tag)).map(tag => tag.tag);
-                        if (selected.length) status = await exportWord(folder, result.spec, selected) || "";
+                        if (selected.length) status = await exportWord(folder, result.spec, selected, message) || "";
                     }
                 } catch (error) {
                     if (error instanceof vscode.CancellationError) {

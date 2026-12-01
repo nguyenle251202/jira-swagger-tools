@@ -7,10 +7,10 @@ Extension VS Code xuất đặc tả Word từ mã nguồn Java Spring MVC. Exte
 Nếu có file `.vsix`, mở **Extensions → … → Install from VSIX…** và chọn file đó. Bạn cũng có thể cài bằng lệnh sau.
 
 ```powershell
-code --install-extension .\vnpost-java-api-to-word-0.2.0.vsix
+code --install-extension .\vnpost-java-api-to-word-0.2.1.vsix
 ```
 
-Để tự tạo gói, chạy từ thư mục gốc của repo với Node.js 18 trở lên. Lệnh tạo file VSIX trong thư mục `vscode-extension`.
+Để tự tạo gói, chạy từ thư mục gốc của repo với Node.js 18 trở lên. Sau khi tạo gói thành công, lệnh xóa các bản VSIX cũ của tiện ích trong thư mục `vscode-extension`.
 
 ```powershell
 node .\vscode-extension\package-vsix.cjs
@@ -19,9 +19,10 @@ node .\vscode-extension\package-vsix.cjs
 ## Sử dụng
 
 1. Bấm biểu tượng **VNPost API** trên thanh hoạt động của VS Code. Bảng bên dùng thư mục đang mở làm mặc định. Bấm **Chọn thư mục…** để đổi dự án.
-2. Bấm **Quét API**, đánh dấu các Controller cần xuất rồi bấm **Xuất Word…** để chọn vị trí lưu `.docx`.
-3. Nếu Word hỏi có cập nhật mục lục khi mở tài liệu, chọn **Yes**.
-4. Nếu có cảnh báo, bấm **Xem cảnh báo quét** để mở kênh **Output** và xem các kiểu dữ liệu hoặc mapping chưa phân giải được.
+2. Trong **Thông tin tài liệu**, chỉnh **Tên dự án** dùng trên bìa và **Người thực hiện** dùng trong bảng ghi nhận thay đổi. Khi để trống, tiện ích dùng tên thư mục và tên người thực hiện trong mẫu Word.
+3. Bấm **Quét API**, đánh dấu các Controller cần xuất rồi bấm **Xuất Word…** để chọn vị trí lưu `.docx`.
+4. Nếu Word hỏi có cập nhật mục lục khi mở tài liệu, chọn **Yes**.
+5. Nếu có cảnh báo, bấm **Xem cảnh báo quét** để mở kênh **Output** và xem các kiểu dữ liệu hoặc mapping chưa phân giải được.
 
 Bạn cũng có thể bấm chuột phải lên thư mục trong Explorer và chọn **VNPost: Xuất đặc tả API Java ra Word**.
 

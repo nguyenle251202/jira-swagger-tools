@@ -2,7 +2,8 @@
 
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const JSZip = require("../lib/jszip.min.js");
+const { randomUUID } = require("node:crypto");
+const JSZip = require("../web-extension/lib/jszip.min.js");
 const pkg = require("./package.json");
 
 async function main() {
@@ -15,9 +16,9 @@ async function main() {
         "media/panel.html": "vscode-extension/media/panel.html",
         "media/panel.css": "vscode-extension/media/panel.css",
         "media/panel.js": "vscode-extension/media/panel.js",
-        "lib/techspec.js": "lib/techspec.js",
-        "lib/jszip.min.js": "lib/jszip.min.js",
-        "template/temp_vih.docx": "template/temp_vih.docx",
+        "lib/techspec.js": "web-extension/lib/techspec.js",
+        "lib/jszip.min.js": "web-extension/lib/jszip.min.js",
+        "template/temp_vih.docx": "web-extension/template/temp_vih.docx",
     };
     const zip = new JSZip();
     zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="utf-8"?>
@@ -51,8 +52,24 @@ async function main() {
     for (const [destination, source] of Object.entries(extensionFiles)) {
         zip.file("extension/" + destination, await fs.readFile(path.join(__dirname, "..", source)));
     }
-    const filename = path.join(__dirname, `${pkg.name}-${pkg.version}.vsix`);
-    await fs.writeFile(filename, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+    const prefix = `${pkg.name}-`;
+    const packageName = `${prefix}${pkg.version}.vsix`;
+    const filename = path.join(__dirname, packageName);
+    const temporaryFile = `${filename}.${randomUUID()}.tmp`;
+    try {
+        await fs.writeFile(temporaryFile, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+        await fs.rename(temporaryFile, filename);
+    } finally {
+        await fs.rm(temporaryFile, { force: true });
+    }
+
+    const versionedPackage = /^\d+\.\d+\.\d+(?:-[\da-z.-]+)?(?:\+[\da-z.-]+)?\.vsix$/i;
+    for (const entry of await fs.readdir(__dirname, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name !== packageName && entry.name.startsWith(prefix)
+            && versionedPackage.test(entry.name.slice(prefix.length))) {
+            await fs.rm(path.join(__dirname, entry.name), { force: true });
+        }
+    }
     console.log(filename);
 }
 
