@@ -7,7 +7,7 @@ Extension VS Code xuất đặc tả Word từ mã nguồn Java Spring MVC. Exte
 Nếu có file `.vsix`, mở **Extensions → … → Install from VSIX…** và chọn file đó. Bạn cũng có thể cài bằng lệnh sau.
 
 ```powershell
-code --install-extension .\vnpost-java-api-to-word-0.1.1.vsix
+code --install-extension .\vnpost-java-api-to-word-0.2.0.vsix
 ```
 
 Để tự tạo gói, chạy từ thư mục gốc của repo với Node.js 18 trở lên. Lệnh tạo file VSIX trong thư mục `vscode-extension`.
@@ -18,10 +18,12 @@ node .\vscode-extension\package-vsix.cjs
 
 ## Sử dụng
 
-1. Trong Explorer của VS Code, bấm chuột phải lên thư mục dự án cần quét rồi chọn **VNPost: Xuất đặc tả API Java ra Word**. Bạn cũng có thể chạy lệnh này bằng `Ctrl+Shift+P` rồi chọn thư mục.
-2. Chọn các Controller cần xuất và vị trí lưu file `.docx`.
+1. Bấm biểu tượng **VNPost API** trên thanh hoạt động của VS Code. Bảng bên dùng thư mục đang mở làm mặc định. Bấm **Chọn thư mục…** để đổi dự án.
+2. Bấm **Quét API**, đánh dấu các Controller cần xuất rồi bấm **Xuất Word…** để chọn vị trí lưu `.docx`.
 3. Nếu Word hỏi có cập nhật mục lục khi mở tài liệu, chọn **Yes**.
-4. Xem kênh **VNPost Java API to Word** trong bảng **Output** để biết các kiểu dữ liệu hoặc mapping chưa phân giải được.
+4. Nếu có cảnh báo, bấm **Xem cảnh báo quét** để mở kênh **Output** và xem các kiểu dữ liệu hoặc mapping chưa phân giải được.
+
+Bạn cũng có thể bấm chuột phải lên thư mục trong Explorer và chọn **VNPost: Xuất đặc tả API Java ra Word**.
 
 Extension tìm `@RestController` và `@Controller`, ghép mapping cấp lớp và cấp phương thức, rồi đọc kiểu của `@RequestBody`, tham số có annotation và kiểu trả về. SDI/SDO được nhận diện bằng kiểu Java tham chiếu trong chữ ký, kể cả khi không dùng hậu tố SDI/SDO. Extension dò các field, record, collection và kiểu bọc phổ biến như `ResponseEntity<T>` trong mã nguồn có trong thư mục.
 

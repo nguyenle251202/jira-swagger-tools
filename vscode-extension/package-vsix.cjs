@@ -11,6 +11,10 @@ async function main() {
         "extension.cjs": "vscode-extension/extension.cjs",
         "java-source.cjs": "vscode-extension/java-source.cjs",
         "README.md": "vscode-extension/README.md",
+        "media/icon.png": "vscode-extension/media/icon.png",
+        "media/panel.html": "vscode-extension/media/panel.html",
+        "media/panel.css": "vscode-extension/media/panel.css",
+        "media/panel.js": "vscode-extension/media/panel.js",
         "lib/techspec.js": "lib/techspec.js",
         "lib/jszip.min.js": "lib/jszip.min.js",
         "template/temp_vih.docx": "template/temp_vih.docx",
@@ -23,6 +27,9 @@ async function main() {
   <Default Extension="cjs" ContentType="application/javascript"/>
   <Default Extension="js" ContentType="application/javascript"/>
   <Default Extension="md" ContentType="text/markdown"/>
+  <Default Extension="png" ContentType="image/png"/>
+  <Default Extension="html" ContentType="text/html"/>
+  <Default Extension="css" ContentType="text/css"/>
   <Default Extension="docx" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
 </Types>`);
     zip.file("extension.vsixmanifest", `<?xml version="1.0" encoding="utf-8"?>
