@@ -7,7 +7,7 @@ Extension VS Code xuất đặc tả Word từ mã nguồn Java Spring MVC. Exte
 Nếu có file `.vsix`, mở **Extensions → … → Install from VSIX…** và chọn file đó. Bạn cũng có thể cài bằng lệnh sau.
 
 ```powershell
-code --install-extension .\vnpost-java-api-to-word-0.2.1.vsix
+code --install-extension .\vnpost-java-api-to-word-0.2.2.vsix
 ```
 
 Để tự tạo gói, chạy từ thư mục gốc của repo với Node.js 18 trở lên. Sau khi tạo gói thành công, lệnh xóa các bản VSIX cũ của tiện ích trong thư mục `vscode-extension`.
@@ -25,6 +25,8 @@ node .\vscode-extension\package-vsix.cjs
 5. Nếu có cảnh báo, bấm **Xem cảnh báo quét** để mở kênh **Output** và xem các kiểu dữ liệu hoặc mapping chưa phân giải được.
 
 Bạn cũng có thể bấm chuột phải lên thư mục trong Explorer và chọn **VNPost: Xuất đặc tả API Java ra Word**.
+
+Tiện ích viết hoa tên thư mục được quét để điền **Mã hiệu dự án** và thêm hậu tố `_API` để điền **Mã hiệu tài liệu**. Ví dụ thư mục `C:\MyProjects\SOFFOMS-655\vlp-101` cho hai mã `VLP-101` và `VLP-101_API`.
 
 Extension tìm `@RestController` và `@Controller`, ghép mapping cấp lớp và cấp phương thức, rồi đọc kiểu của `@RequestBody`, tham số có annotation và kiểu trả về. SDI/SDO được nhận diện bằng kiểu Java tham chiếu trong chữ ký, kể cả khi không dùng hậu tố SDI/SDO. Extension dò các field, record, collection và kiểu bọc phổ biến như `ResponseEntity<T>` trong mã nguồn có trong thư mục.
 

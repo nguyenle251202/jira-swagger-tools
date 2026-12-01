@@ -2,7 +2,7 @@
   "name": "vnpost-java-api-to-word",
   "displayName": "VNPost Java API to Word",
   "description": "Xuất tài liệu Word từ Controller và DTO Java Spring MVC.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "publisher": "vnpost-dev-tools",
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Other"],

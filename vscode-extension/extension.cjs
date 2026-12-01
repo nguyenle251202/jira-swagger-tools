@@ -64,6 +64,7 @@ function activate(context) {
             onlyTags: selectedTags,
             tagOrder: selectedTags,
             projectName: `TÀI LIỆU ĐẶC TẢ API HỆ THỐNG ${project || folderName}`,
+            projectCode: folderName.toUpperCase(),
             author: typeof author === "string" ? author.trim() : "",
             sourceMode: true,
         }));
