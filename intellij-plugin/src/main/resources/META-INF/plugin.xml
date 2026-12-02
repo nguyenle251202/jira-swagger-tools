@@ -1,0 +1,19 @@
+<idea-plugin>
+    <id>vnpost.devtools.java-api-to-word</id>
+    <name>VNPost Java API to Word</name>
+    <version>0.1.0</version>
+    <vendor>VNPost Dev Tools</vendor>
+    <description>Xuất đặc tả API Spring MVC từ mã nguồn Java ra Word.</description>
+    <idea-version since-build="253"/>
+    <depends>com.intellij.modules.platform</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="VNPost API" anchor="right" icon="AllIcons.FileTypes.Text"
+                    factoryClass="vnpost.devtools.ApiWordToolWindow"/>
+    </extensions>
+    <actions>
+        <action id="vnpost.devtools.ExportApiWord" class="vnpost.devtools.ExportApiWordAction"
+                text="Xuất đặc tả API ra Word">
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>

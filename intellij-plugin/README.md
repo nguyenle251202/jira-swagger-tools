@@ -1,0 +1,26 @@
+# VNPost Java API to Word cho IntelliJ IDEA
+
+Plugin đọc Controller Spring MVC và các kiểu Java trong thư mục được chọn để xuất đặc tả API ra Word, dùng chung bộ quét và mẫu Word với bản VS Code.
+
+## Cài đặt
+
+1. Dùng IntelliJ IDEA 2025.3 trở lên và Node.js 18 trở lên. Plugin tìm Node trong `PATH` hoặc thư mục cài đặt Node mặc định trên Windows. Có thể đặt `VNPOST_NODE_PATH` tới file thực thi Node.js rồi khởi động lại IDE.
+2. Mở **Settings → Plugins**, bấm biểu tượng bánh răng và chọn **Install Plugin from Disk…**.
+3. Chọn [gói plugin 0.1.0](vnpost-java-api-to-word-0.1.0.zip) và khởi động lại IDEA nếu được yêu cầu.
+
+## Sử dụng
+
+1. Mở **VNPost API** ở thanh công cụ bên phải, hoặc bấm chuột phải lên một thư mục trong **Project** và chọn **Xuất đặc tả API ra Word**.
+2. Chọn thư mục và bấm **Quét API**. Trong danh sách, giữ các Controller muốn đưa vào tài liệu.
+3. Điền **Tên dự án trên bìa** và **Người thực hiện**, rồi bấm **Xuất Word…**. Nếu để trống, plugin dùng tên thư mục và người thực hiện có sẵn trong mẫu.
+4. Nếu có cảnh báo, bấm **Xem cảnh báo** để xem các trường hợp chưa phân giải trong mã nguồn.
+
+Plugin dùng tên thư mục viết hoa cho **Mã hiệu dự án** và thêm `_API` cho **Mã hiệu tài liệu**. Ví dụ thư mục `vlp-101` cho hai mã `VLP-101` và `VLP-101_API`. Các tiêu đề Controller ưu tiên `@Tag.description`.
+
+## Đóng gói từ mã nguồn
+
+Từ thư mục gốc repo, dùng Node.js và một JDK 21 để biên dịch với SDK của IntelliJ IDEA 2025.3 đã cài. Script tạo ZIP ngay trong thư mục `intellij-plugin`.
+
+```powershell
+node .\intellij-plugin\package-plugin.cjs "C:\Program Files\JetBrains\IntelliJ IDEA 2025.3" "C:\Path\To\JDK-21"
+```
