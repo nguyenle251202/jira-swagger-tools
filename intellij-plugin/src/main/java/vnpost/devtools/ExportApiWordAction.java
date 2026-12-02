@@ -31,7 +31,7 @@ public final class ExportApiWordAction extends AnAction {
         window.activate(() -> {
             var content = window.getContentManager().getSelectedContent();
             if (content != null && content.getComponent() instanceof ApiWordToolWindow.Panel panel) {
-                panel.selectFolder(folder.toNioPath());
+                panel.openFolder(folder.toNioPath());
             }
         });
     }

@@ -6,12 +6,12 @@ Plugin đọc Controller Spring MVC và các kiểu Java trong thư mục đư�
 
 1. Dùng IntelliJ IDEA 2025.3 trở lên và Node.js 18 trở lên. Plugin tìm Node trong `PATH` hoặc thư mục cài đặt Node mặc định trên Windows. Có thể đặt `VNPOST_NODE_PATH` tới file thực thi Node.js rồi khởi động lại IDE.
 2. Mở **Settings → Plugins**, bấm biểu tượng bánh răng và chọn **Install Plugin from Disk…**.
-3. Chọn [gói plugin 0.1.0](vnpost-java-api-to-word-0.1.0.zip) và khởi động lại IDEA nếu được yêu cầu.
+3. Chọn [gói plugin 0.2.0](vnpost-java-api-to-word-0.2.0.zip) và khởi động lại IDEA nếu được yêu cầu.
 
 ## Sử dụng
 
 1. Mở **VNPost API** ở thanh công cụ bên phải, hoặc bấm chuột phải lên một thư mục trong **Project** và chọn **Xuất đặc tả API ra Word**.
-2. Chọn thư mục và bấm **Quét API**. Trong danh sách, giữ các Controller muốn đưa vào tài liệu.
+2. Plugin tự quét dự án đang mở. Nếu IntelliJ đang mở một thư mục chứa nhiều dự án Java trực tiếp bên trong, chọn **Dự án con** trong bảng để quét dự án đó. Bấm **Quét API** để làm mới danh sách và giữ các Controller muốn đưa vào tài liệu.
 3. Điền **Tên dự án trên bìa** và **Người thực hiện**, rồi bấm **Xuất Word…**. Nếu để trống, plugin dùng tên thư mục và người thực hiện có sẵn trong mẫu.
 4. Nếu có cảnh báo, bấm **Xem cảnh báo** để xem các trường hợp chưa phân giải trong mã nguồn.
 
