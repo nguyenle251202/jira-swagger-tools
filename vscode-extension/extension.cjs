@@ -64,7 +64,7 @@ function activate(context) {
             onlyTags: selectedTags,
             tagOrder: selectedTags,
             projectName: `TÀI LIỆU ĐẶC TẢ API HỆ THỐNG ${project || folderName}`,
-            projectCode: folderName.toUpperCase(),
+            projectCode: folderName,
             author: typeof author === "string" ? author.trim() : "",
             sourceMode: true,
         }));
@@ -85,7 +85,7 @@ function activate(context) {
                 label: tag.title, description: `${tag.count} API`, detail: tag.tag, id: tag.tag, picked: true,
             })), { canPickMany: true, placeHolder: "Chọn các Controller cần xuất" });
             if (!selected?.length) return;
-            const projectName = await vscode.window.showInputBox({ title: "Tên dự án", value: path.basename(uri.fsPath) });
+            const projectName = await vscode.window.showInputBox({ title: "Tên dự án", value: path.basename(uri.fsPath).toUpperCase() });
             if (projectName === undefined) return;
             const author = await vscode.window.showInputBox({
                 title: "Người thực hiện", placeHolder: "Để trống để dùng tên trong mẫu Word",

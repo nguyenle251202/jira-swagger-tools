@@ -35,6 +35,8 @@ Nếu cả hai loại đều có dữ liệu, file chứa hai sheet báo cáo v�
 4. Trong **Tuỳ chọn nâng cao**, bạn có thể đổi tên file, đặt tên chương theo tag hoặc chọn mẫu Word phù hợp. Mẫu mặc định đi kèm là [temp_vih.docx](template/temp_vih.docx).
 5. Bấm **Tạo file Word**. Khi mở file `.docx` trong Word, chọn **Yes** nếu Word hỏi có cập nhật mục lục hay không.
 
+Tài liệu Word viết hoa tên và mã dự án. Tên người thực hiện giữ nguyên cách viết đã nhập.
+
 Ưu tiên dùng JSON **OpenAPI 3.x** để tài liệu trích được cấu trúc request và response. Một số trường trong Swagger 2.0 có thể bị bỏ sót.
 
 ## Khi gặp lỗi

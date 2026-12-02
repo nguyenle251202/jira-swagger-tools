@@ -61,7 +61,7 @@ async function main() {
         onlyTags: tags,
         tagOrder: tags,
         projectName: `TÀI LIỆU ĐẶC TẢ API HỆ THỐNG ${project}`,
-        projectCode: folderName.toUpperCase(),
+        projectCode: folderName,
         author: request.author.trim(),
         sourceMode: true,
     });

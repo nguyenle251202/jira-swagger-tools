@@ -35,6 +35,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 public final class ApiWordToolWindow implements ToolWindowFactory {
     static final String ID = "VNPost API";
@@ -177,7 +178,7 @@ public final class ApiWordToolWindow implements ToolWindowFactory {
         private void selectFolder(Path selected) {
             folder = selected;
             folderField.setText(selected == null ? openedFolder.toString() : selected.toString());
-            projectName.setText(selected == null ? "" : folderName());
+            projectName.setText(selected == null ? "" : folderName().toUpperCase(Locale.ROOT));
             result = null;
             controllers.clear();
         }

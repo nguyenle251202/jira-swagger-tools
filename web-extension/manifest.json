@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VNPost Dev Tools (Jira KPI + Swagger Techspec)",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Gộp 2 công cụ: xuất báo cáo KPI/Giao NV từ Jira ra Excel, và xuất tài liệu đặc tả API (.docx) từ Swagger/OpenAPI.",
   "action": {
     "default_popup": "popup.html",

@@ -627,12 +627,12 @@
 
     // 0) Bìa: tên dự án, bảng ghi nhận thay đổi (ngày xuất + người thực hiện)
     const now = opts.exportDate instanceof Date ? opts.exportDate : new Date();
-    const project = trim(opts.projectName), author = trim(opts.author);
+    const project = trim(opts.projectName).toUpperCase();
+    const author = trim(opts.author);
     if (project) {
-      // Tiêu đề bìa = đúng chuỗi người dùng nhập (không nối thêm, không đổi hoa/thường)
       xml = editFirstParagraph(xml, (t) => t.startsWith("TÀI LIỆU ĐẶC TẢ API HỆ THỐNG"), project);
     }
-    const code = trim(opts.projectCode);
+    const code = trim(opts.projectCode).toUpperCase();
     if (code) {
       xml = editFirstParagraph(xml, (t) => t.startsWith("Mã hiệu dự án:"), "Mã hiệu dự án: " + code);
       xml = editFirstParagraph(xml, (t) => t.startsWith("Mã hiệu tài liệu:"), "Mã hiệu tài liệu: " + code + "_API");

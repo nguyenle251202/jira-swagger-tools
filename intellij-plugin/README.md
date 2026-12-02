@@ -6,7 +6,7 @@ Plugin đọc Controller Spring MVC và các kiểu Java trong thư mục đư�
 
 1. Dùng IntelliJ IDEA 2025.3 trở lên và Node.js 18 trở lên. Plugin tìm Node trong `PATH` hoặc thư mục cài đặt Node mặc định trên Windows. Có thể đặt `VNPOST_NODE_PATH` tới file thực thi Node.js rồi khởi động lại IDE.
 2. Mở **Settings → Plugins**, bấm biểu tượng bánh răng và chọn **Install Plugin from Disk…**.
-3. Chọn [gói plugin 0.2.1](vnpost-java-api-to-word-0.2.1.zip) và khởi động lại IDEA nếu được yêu cầu.
+3. Chọn [gói plugin 0.2.2](vnpost-java-api-to-word-0.2.2.zip) và khởi động lại IDEA nếu được yêu cầu.
 
 ## Sử dụng
 
@@ -16,6 +16,8 @@ Plugin đọc Controller Spring MVC và các kiểu Java trong thư mục đư�
 4. Nếu có cảnh báo, bấm **Xem cảnh báo** để xem các trường hợp chưa phân giải trong mã nguồn.
 
 Plugin dùng tên thư mục viết hoa cho **Mã hiệu dự án** và thêm `_API` cho **Mã hiệu tài liệu**. Ví dụ thư mục `vlp-101` cho hai mã `VLP-101` và `VLP-101_API`. Các tiêu đề Controller ưu tiên `@Tag.description`.
+
+Trong tài liệu Word, **Tên dự án** được viết hoa và **Người thực hiện** giữ nguyên cách viết đã nhập.
 
 ## Đóng gói từ mã nguồn
 

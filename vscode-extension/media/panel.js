@@ -60,7 +60,7 @@ window.addEventListener("message", ({ data }) => {
     currentFolder = data.folder;
     if (data.folder !== previous.folder) {
         const restored = previous.folder === undefined && saved?.folder === data.folder ? saved.projectName : undefined;
-        projectName.value = restored ?? data.folderName;
+        projectName.value = restored ?? data.folderName.toUpperCase();
     }
     if (JSON.stringify(data.tags) !== JSON.stringify(previous.tags) || data.folder !== previous.folder) {
         tags = data.tags || [];
