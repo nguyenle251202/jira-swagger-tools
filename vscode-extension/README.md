@@ -7,7 +7,7 @@ Extension VS Code xuất đặc tả Word từ mã nguồn Java Spring MVC. Exte
 Nếu có file `.vsix`, mở **Extensions → … → Install from VSIX…** và chọn file đó. Bạn cũng có thể cài bằng lệnh sau.
 
 ```powershell
-code --install-extension .\vnpost-java-api-to-word-0.2.3.vsix
+code --install-extension .\vnpost-java-api-to-word-0.2.4.vsix
 ```
 
 Để tự tạo gói, chạy từ thư mục gốc của repo với Node.js 18 trở lên. Sau khi tạo gói thành công, lệnh xóa các bản VSIX cũ của tiện ích trong thư mục `vscode-extension`.
@@ -31,6 +31,8 @@ Tiện ích viết hoa tên thư mục được quét để điền **Mã hiệu
 Trong tài liệu Word, **Tên dự án** được viết hoa và **Người thực hiện** giữ nguyên cách viết đã nhập.
 
 Extension tìm `@RestController` và `@Controller`, ghép mapping cấp lớp và cấp phương thức, rồi đọc kiểu của `@RequestBody`, tham số có annotation và kiểu trả về. SDI/SDO được nhận diện bằng kiểu Java tham chiếu trong chữ ký, kể cả khi không dùng hậu tố SDI/SDO. Extension dò các field, record, collection và kiểu bọc phổ biến như `ResponseEntity<T>` trong mã nguồn có trong thư mục.
+
+Các kiểu được import như `PageInfo` có thể được đọc từ `src/main/java` của module nằm cùng cấp, ví dụ module `general`. Nếu một trường trong SDI dùng lớp khai báo bên trong, tài liệu liệt kê thuộc tính của lớp đó bên dưới trường tương ứng, kể cả khi trường là danh sách.
 
 Tiêu đề nhóm API trong Word lấy từ `description` của `@Tag` trên Controller. Nếu trường này trống hoặc không có, tài liệu dùng tên class.
 

@@ -9,6 +9,7 @@ const mappings = { GetMapping: "get", PostMapping: "post", PutMapping: "put", De
 const methods = ["get", "post", "put", "delete", "patch", "head", "options", "trace"];
 const collections = new Set(["List", "Set", "Collection", "Iterable", "ArrayList", "HashSet", "Stream", "Flux", "Page", "Slice"]);
 const wrappers = new Set(["ResponseEntity", "HttpEntity", "Optional", "Mono", "CompletableFuture", "CompletionStage", "DeferredResult", "Callable"]);
+const typeKinds = new Set(["class", "interface", "record", "enum"]);
 const scalarTypes = {
     String: "string", CharSequence: "string", char: "string", Character: "string", UUID: "string",
     LocalDate: "string", LocalDateTime: "string", Instant: "string", Date: "string", OffsetDateTime: "string",
@@ -119,7 +120,7 @@ function parseUnit(source) {
             const end = endOf(parts, i);
             const header = declaration(parts.slice(start, i));
             const [kind, name, ...tail] = header.rest;
-            if (["class", "interface", "record", "enum"].includes(kind) && name) {
+            if (typeKinds.has(kind) && name) {
                 const localName = owner ? `${owner}.${name}` : name;
                 const qualified = namespace ? `${namespace}.${localName}` : localName;
                 const body = parts.slice(i + 1, end - 1);
@@ -155,10 +156,13 @@ function required(annotations) {
 }
 
 function schemaDetails(annotations) {
-    const description = literals(annotations.get("Schema")?.get("description"))[0];
+    const schema = annotations.get("Schema");
+    const description = literals(schema?.get("description"))[0];
+    const example = literals(schema?.get("example"))[0];
     const max = annotations.get("Size")?.get("max")?.[0];
     return {
         ...(description ? { description } : {}),
+        ...(example !== undefined ? { example } : {}),
         ...(max && /^\d+$/.test(max) ? { maxLength: Number(max) } : {}),
     };
 }
@@ -168,8 +172,8 @@ function joinRoute(prefix, suffix) {
     return combined.startsWith("/") ? combined : "/" + combined;
 }
 
-function convert(types, warnings, checkCanceled) {
-    const byName = new Map(types.map(type => [type.qualified, type]));
+function convert(types, importedTypes, warnings, checkCanceled) {
+    const byName = new Map([...importedTypes, ...types].map(type => [type.qualified, type]));
     const definitions = Object.create(null);
     const routes = Object.create(null);
     const tags = [];
@@ -179,9 +183,14 @@ function convert(types, warnings, checkCanceled) {
     }
 
     function findType(name, owner) {
-        const direct = byName.get(name) || byName.get(`${owner.qualified}.${name}`)
-            || byName.get(`${owner.qualified.split(".").slice(0, -1).join(".")}.${name}`)
-            || byName.get(owner.imports.get(name)) || byName.get(`${owner.namespace}.${name}`);
+        for (let scope = owner.qualified; scope && scope !== owner.namespace; scope = scope.split(".").slice(0, -1).join(".")) {
+            const member = byName.get(`${scope}.${name}`);
+            if (member) return member;
+        }
+        const [simple, ...nested] = name.split(".");
+        const imported = owner.imports.get(simple);
+        if (imported) return byName.get([imported, ...nested].join("."));
+        const direct = byName.get(name) || byName.get(`${owner.namespace}.${name}`);
         if (direct) return direct;
         const wildcard = owner.wildcards.map(ns => byName.get(`${ns}.${name}`)).filter(Boolean);
         const matches = wildcard.length ? wildcard : types.filter(type => type.name === name);
@@ -279,7 +288,8 @@ function convert(types, warnings, checkCanceled) {
                     const { rest, prefix } = declaration(header);
                     const equals = rest.indexOf("=");
                     const left = equals < 0 ? rest : rest.slice(0, equals);
-                    return left.length >= 2 && !left.includes("(") && !prefix.includes("static") && !prefix.includes("transient");
+                    return left.length >= 2 && !typeKinds.has(left[0]) && !left.includes("(")
+                        && !prefix.includes("static") && !prefix.includes("transient");
                 });
                 for (const field of fields) {
                     const parsed = variable(field);
@@ -362,7 +372,67 @@ function convert(types, warnings, checkCanceled) {
     return { openapi: "3.0.3", paths: routes, tags, components: { schemas: definitions } };
 }
 
+async function loadSiblingImports(folder, types, checkCanceled) {
+    const parent = path.dirname(folder);
+    if (parent === folder) return [];
+    const siblings = await fs.readdir(parent, { withFileTypes: true }).catch(error => {
+        if (error.code === "EACCES" || error.code === "EPERM") return [];
+        throw error;
+    });
+    const roots = [];
+    for (const entry of siblings) {
+        checkCanceled();
+        if (!entry.isDirectory() || entry.name.startsWith(".") || ignored.has(entry.name) || entry.name === path.basename(folder)) continue;
+        const javaRoot = path.join(parent, entry.name, "src", "main", "java");
+        const stat = await fs.stat(javaRoot).catch(() => undefined);
+        if (stat?.isDirectory()) roots.push(javaRoot);
+    }
+    if (!roots.length) return [];
+    roots.sort();
+
+    const names = new Set(types.map(type => type.qualified));
+    const imports = new Set(types.flatMap(type => [...type.imports.values()]));
+    const result = [];
+    const parsedFiles = new Map();
+    for (const qualified of imports) {
+        checkCanceled();
+        if (names.has(qualified)) continue;
+        const parts = qualified.split(".");
+        if (parts.length < 2 || parts.some(part => !/^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(part))) continue;
+        // Import lớp lồng trỏ tới file của lớp bao ngoài.
+        while (parts.length > 1 && !names.has(qualified)) {
+            for (const root of roots) {
+                const file = path.join(root, ...parts) + ".java";
+                if (!parsedFiles.has(file)) {
+                    let source;
+                    try { source = await fs.readFile(file, "utf8"); }
+                    catch (error) {
+                        if (!["ENOENT", "ENOTDIR", "EACCES", "EPERM"].includes(error.code)) throw error;
+                    }
+                    let declarations = [];
+                    try { if (source !== undefined) declarations = parseUnit(source); }
+                    catch { /* Kiểu chưa đọc được sẽ được báo khi phân giải schema. */ }
+                    parsedFiles.set(file, declarations);
+                }
+                const declarations = parsedFiles.get(file);
+                if (!declarations.some(type => type.qualified === qualified)) continue;
+                for (const type of declarations) {
+                    if (names.has(type.qualified)) continue;
+                    names.add(type.qualified);
+                    result.push(type);
+                    for (const imported of type.imports.values()) imports.add(imported);
+                }
+                break;
+            }
+            if (!/^[\p{Lu}$]/u.test(parts.at(-2))) break;
+            parts.pop();
+        }
+    }
+    return result;
+}
+
 async function scanProject(folder, checkCanceled = () => {}) {
+    folder = path.resolve(folder);
     const types = [], warnings = [];
     let fileCount = 0;
     async function visit(directory) {
@@ -380,7 +450,8 @@ async function scanProject(folder, checkCanceled = () => {}) {
         }
     }
     await visit(folder);
-    const spec = convert(types, warnings, checkCanceled);
+    const importedTypes = await loadSiblingImports(folder, types, checkCanceled);
+    const spec = convert(types, importedTypes, warnings, checkCanceled);
     return { spec, warnings, fileCount };
 }
 
