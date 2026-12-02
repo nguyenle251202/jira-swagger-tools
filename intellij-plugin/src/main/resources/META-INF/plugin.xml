@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>vnpost.devtools.java-api-to-word</id>
     <name>VNPost Java API to Word</name>
-    <version>0.2.0</version>
+    <version>0.2.1</version>
     <vendor>VNPost Dev Tools</vendor>
     <description>Xuất đặc tả API Spring MVC từ mã nguồn Java ra Word.</description>
     <idea-version since-build="253"/>

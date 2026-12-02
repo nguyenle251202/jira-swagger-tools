@@ -28,7 +28,8 @@ async function main() {
     const version = descriptor.match(/<version>([^<]+)<\/version>/)[1];
     const name = "vnpost-java-api-to-word";
     const classes = await fs.mkdtemp(path.join(os.tmpdir(), "vnpost-idea-classes-"));
-    const output = path.join(__dirname, `${name}-${version}.zip`);
+    const packageName = `${name}-${version}.zip`;
+    const output = path.join(__dirname, packageName);
     const temporary = `${output}.${randomUUID()}.tmp`;
     try {
         const sources = (await fs.readdir(java)).filter(file => file.endsWith(".java")).map(file => path.join(java, file));
@@ -54,7 +55,6 @@ async function main() {
         plugin.file(`${name}/lib/${name}.jar`, await jar.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
         await fs.writeFile(temporary, await plugin.generateAsync({ type: "nodebuffer" }));
         await fs.rename(temporary, output);
-        console.log(output);
     } finally {
         await fs.rm(temporary, { force: true });
         const [target, tempRoot] = await Promise.all([fs.realpath(classes), fs.realpath(os.tmpdir())]);
@@ -62,6 +62,16 @@ async function main() {
             await fs.rm(target, { recursive: true, force: true });
         }
     }
+
+    const prefix = `${name}-`;
+    const versionedPackage = /^\d+\.\d+\.\d+(?:-[\da-z.-]+)?(?:\+[\da-z.-]+)?\.zip$/i;
+    for (const entry of await fs.readdir(__dirname, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name !== packageName && entry.name.startsWith(prefix)
+            && versionedPackage.test(entry.name.slice(prefix.length))) {
+            await fs.rm(path.join(__dirname, entry.name), { force: true });
+        }
+    }
+    console.log(output);
 }
 
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

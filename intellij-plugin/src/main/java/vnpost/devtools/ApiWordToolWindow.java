@@ -3,8 +3,6 @@ package vnpost.devtools;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.intellij.openapi.fileChooser.FileChooser;
-import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
 import com.intellij.openapi.fileChooser.FileChooserFactory;
 import com.intellij.openapi.fileChooser.FileSaverDescriptor;
 import com.intellij.openapi.progress.ProgressIndicator;
@@ -12,7 +10,6 @@ import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.ComboBox;
 import com.intellij.openapi.ui.Messages;
-import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.wm.ToolWindow;
 import com.intellij.openapi.wm.ToolWindowFactory;
 import com.intellij.openapi.wm.ToolWindowManager;
@@ -59,12 +56,10 @@ public final class ApiWordToolWindow implements ToolWindowFactory {
         private final JPanel subprojectField;
         private final JBTextField projectName = new JBTextField();
         private final JBTextField author = new JBTextField();
-        private final JButton choose = new JButton("Chọn thư mục…");
-        private final JButton scan = new JButton("Quét API");
         private final JButton toggle = new JButton("Bỏ chọn tất cả");
         private final JButton export = new JButton("Xuất Word…");
         private final JButton warnings = new JButton("Xem cảnh báo");
-        private final JBLabel status = new JBLabel("Chọn thư mục dự án để bắt đầu.");
+        private final JBLabel status = new JBLabel("Đang chờ thư mục dự án.");
         private final JBLabel summary = new JBLabel();
         private final CheckBoxList<Controller> controllers = new CheckBoxList<>();
         private Path openedFolder;
@@ -80,9 +75,6 @@ public final class ApiWordToolWindow implements ToolWindowFactory {
 
             JPanel form = new JPanel();
             form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-            JPanel folderButtons = new JPanel(new BorderLayout(JBUI.scale(6), 0));
-            folderButtons.add(choose, BorderLayout.CENTER);
-            folderButtons.add(scan, BorderLayout.EAST);
             folderField.setEditable(false);
             addField(form, "Thư mục dự án", folderField);
             subprojectField = addField(form, "Dự án con", subprojects);
@@ -94,7 +86,6 @@ public final class ApiWordToolWindow implements ToolWindowFactory {
                     return super.getListCellRendererComponent(list, label, index, selected, focused);
                 }
             });
-            form.add(folderButtons);
             form.add(Box.createVerticalStrut(JBUI.scale(8)));
             addField(form, "Tên dự án trên bìa", projectName);
             addField(form, "Người thực hiện", author);
@@ -122,8 +113,6 @@ public final class ApiWordToolWindow implements ToolWindowFactory {
             footer.add(statusRow);
             add(footer, BorderLayout.SOUTH);
 
-            choose.addActionListener(event -> chooseFolder());
-            scan.addActionListener(event -> scanFolder());
             subprojects.addActionListener(event -> {
                 if (!busy && subprojects.getSelectedItem() instanceof Path selected && !selected.equals(folder)) {
                     selectFolder(selected);
@@ -151,12 +140,6 @@ public final class ApiWordToolWindow implements ToolWindowFactory {
             field.add(input, BorderLayout.CENTER);
             form.add(field);
             return field;
-        }
-
-        private void chooseFolder() {
-            var descriptor = FileChooserDescriptorFactory.createSingleFolderDescriptor().withTitle("Chọn thư mục dự án Java");
-            VirtualFile chosen = FileChooser.chooseFile(descriptor, this, project, null);
-            if (chosen != null) openFolder(chosen.toNioPath());
         }
 
         void openCurrentProject() {
@@ -290,9 +273,7 @@ public final class ApiWordToolWindow implements ToolWindowFactory {
             List<Controller> checked = controllers.getCheckedItems();
             int total = controllers.getAllItems().size();
             boolean allSelected = total == checked.size();
-            choose.setEnabled(!busy);
             subprojects.setEnabled(!busy);
-            scan.setEnabled(!busy && folder != null);
             projectName.setEnabled(!busy && folder != null);
             author.setEnabled(!busy && folder != null);
             controllers.setEnabled(!busy);
